@@ -1,0 +1,9 @@
+<div class="presets">
+  {% for p in presets %}
+  <a class="preset-card" href="{{ p.url }}" target="_blank">
+    <div class="preset-label">{{ p.label }}</div>
+    <div class="preset-desc">{{ p.description }}</div>
+  </a>
+  {% endfor %}
+</div>
+<p class="hint">버튼을 누르면 Neo4j Browser 새 탭이 쿼리가 채워진 채로 열립니다. 거기서 ▶(Run)만 누르면 됩니다.</p>

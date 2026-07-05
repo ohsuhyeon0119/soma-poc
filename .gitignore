@@ -1,0 +1,26 @@
+# phase1 (제외)
+phase1/
+
+# 소설 원문 / 화 텍스트 (requirements.txt는 예외로 유지)
+*.txt
+!requirements.txt
+
+# 비밀키
+mvp/.env
+
+# 가상환경
+**/.venv/
+
+# 로컬 런타임 데이터
+mvp/data/sessions.db
+mvp/data/summaries/
+mvp/logs/
+
+# 파이썬 캐시
+**/__pycache__/
+
+# OS
+.DS_Store
+
+# 브라우저 테스트 도구(browse skill) 임시 로그
+**/.gstack/

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>LoreKeeper PoC - {{ session.name }}</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; max-width: 640px; margin: 60px auto; color: #222; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.1rem; margin-top: 32px; }
+    a.back { color: #555; font-size: 0.9rem; }
+    form.upload { margin-top: 16px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    input[type=file] { width: 100%; margin-bottom: 16px; }
+    .hint { font-size: 0.85rem; color: #888; margin-top: -12px; margin-bottom: 16px; }
+    .checkbox-row { margin-bottom: 16px; }
+    button { background: #111; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    .presets { display: grid; gap: 12px; margin-top: 12px; }
+    .preset-card {
+      display: block; padding: 14px 16px; border: 1px solid #ddd; border-radius: 8px;
+      text-decoration: none; color: #222;
+    }
+    .preset-card:hover { border-color: #111; background: #fafafa; }
+    .preset-label { font-weight: bold; }
+    .preset-desc { font-size: 0.85rem; color: #666; margin-top: 4px; }
+    form.search { display: flex; gap: 8px; margin: 12px 0 20px; }
+    form.search input[type=text] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="/">← 세션 목록</a>
+  <h1>{{ session.name }}</h1>
+
+  <h2>화 업로드</h2>
+  <form class="upload" action="/sessions/{{ session.id }}/index" method="post" enctype="multipart/form-data">
+    <label for="episodes">화별 .txt 파일 (여러 개 선택, 선택한 순서대로 처리됩니다)</label>
+    <input type="file" id="episodes" name="episodes" accept=".txt" multiple required>
+    <div class="hint">
+      {% if episodes %}
+      이미 {{ episodes|length }}개 화가 업로드되어 있습니다. 초기화 체크 안 하면 마지막 사건 뒤에 이어 붙습니다.
+      {% else %}
+      예: episode1.txt, episode2.txt, episode3.txt 순서로 선택
+      {% endif %}
+    </div>
+    <div class="checkbox-row">
+      <label><input type="checkbox" name="reset"> 업로드 전 이 세션의 기존 그래프 데이터 초기화</label>
+    </div>
+    <button type="submit">업로드 &amp; 인덱싱 시작</button>
+  </form>
+
+  {% if episodes %}
+  <h2>업로드 이력</h2>
+  <table>
+    <tr><th>#</th><th>파일명</th><th>Cypher 문 수</th><th>마지막 사건</th><th>업로드 시각</th></tr>
+    {% for e in episodes %}
+    <tr>
+      <td>{{ e.seq }}</td>
+      <td>{{ e.filename }}</td>
+      <td>{{ e.statements }}</td>
+      <td>{{ e.last_event_name }}</td>
+      <td>{{ e.uploaded_at[:19] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2>시각화</h2>
+
+  <form class="search" onsubmit="event.preventDefault(); openNodeRelations();">
+    <input type="text" id="node-search" placeholder="노드 이름으로 직접 연결된 관계만 보기 (예: 김독자)">
+    <button type="submit">관계 보기</button>
+  </form>
+
+  {% include "_presets.html" %}
+
+  <script>
+    const SESSION_ID = "{{ session.id }}";
+    const NEO4J_BROWSER_URL = "{{ neo4j_browser_url }}";
+
+    function openNodeRelations() {
+      const name = document.getElementById('node-search').value.trim();
+      if (!name) return;
+      const escaped = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const cypher = `MATCH (c {session_id: "${SESSION_ID}", name: "${escaped}"})-[r]-(other {session_id: "${SESSION_ID}"}) RETURN c, r, other LIMIT 100`;
+      const url = NEO4J_BROWSER_URL + "/browser/?cmd=edit&arg=" + encodeURIComponent(cypher);
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>

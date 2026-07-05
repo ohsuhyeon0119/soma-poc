@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>LoreKeeper PoC - 세션 목록</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; max-width: 640px; margin: 60px auto; color: #222; }
+    h1 { font-size: 1.4rem; }
+    form.create { margin-top: 24px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; display: flex; gap: 8px; }
+    form.create input[type=text] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #111; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    a.session-link { color: #111; font-weight: bold; text-decoration: none; }
+    a.session-link:hover { text-decoration: underline; }
+    .empty { color: #888; margin-top: 24px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>LoreKeeper PoC — 세션(소설) 목록</h1>
+
+  <form class="create" action="/sessions" method="post">
+    <input type="text" name="name" placeholder="새 세션 이름 (예: 전지적 독자 시점)" required>
+    <button type="submit">세션 만들기</button>
+  </form>
+
+  {% if sessions %}
+  <table>
+    <tr><th>이름</th><th>생성일</th><th>업로드된 화</th><th>마지막 업데이트</th></tr>
+    {% for s in sessions %}
+    <tr>
+      <td><a class="session-link" href="/sessions/{{ s.id }}">{{ s.name }}</a></td>
+      <td>{{ s.created_at[:19] }}</td>
+      <td>{{ s.episode_count }}개</td>
+      <td>{{ s.last_uploaded_at[:19] if s.last_uploaded_at else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">아직 세션이 없습니다. 위에서 새 세션을 만들어보세요.</p>
+  {% endif %}
+</body>
+</html>
