@@ -7,6 +7,12 @@ phase1/
 
 # 비밀키
 mvp/.env
+agentic-workflow/.env
+
+# AWS 자격증명
+**/*credentials*.csv
+**/*accessKeys*.csv
+.aws/
 
 # 가상환경
 **/.venv/
@@ -24,3 +30,10 @@ mvp/logs/
 
 # 브라우저 테스트 도구(browse skill) 임시 로그
 **/.gstack/
+.gstack/
+
+# 각자 독립 git 레포 (중첩 레포가 실수로 서브모듈로 커밋되는 것 방지)
+aws-infra/
+lorekeeper-frontend/
+lorekeeper-backend/
+aws-deploy/
